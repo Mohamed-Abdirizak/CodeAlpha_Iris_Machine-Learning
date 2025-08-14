@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Flower Classifier</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .developer-info {
+            margin-top: 20px;
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .developer-info p {
+            margin: 8px 0;
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+
+        .developer-info strong {
+            color: #FFD700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .predict-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            min-height: 400px;
+        }
+
+        .result-section h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+
+        .result-content {
+            text-align: center;
+        }
+
+        .placeholder {
+            color: #999;
+            font-size: 1.1rem;
+            margin-top: 100px;
+        }
+
+        .prediction-result {
+            display: none;
+        }
+
+        .species-card {
+            background: linear-gradient(135deg, var(--species-color) 0%, rgba(255,255,255,0.95) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            color: #333;
+            text-shadow: none;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .species-name {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--species-color);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .species-description {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #444;
+            font-weight: 500;
+        }
+
+        .species-characteristics {
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+            background: rgba(255,255,255,0.7);
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .confidence-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .confidence-label {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .confidence-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .confidence-level {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .probabilities {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .probabilities h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .prob-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .prob-item:last-child {
+            border-bottom: none;
+        }
+
+        .prob-species {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .prob-value {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .features-display {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .features-display h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .feature-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .feature-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #fcc;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .info-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        .info-item h4 {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .info-item p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-seedling"></i> Iris Flower Classifier</h1>
+            <p>Predict Iris species using machine learning</p>
+            <div class="developer-info">
+                <p><i class="fas fa-code"></i> Developed by: <strong>Mohamed Abdirizak Ahmed</strong></p>
+                <p><i class="fas fa-user-tag"></i> Nickname: <strong>Fatih Jimale</strong></p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3><i class="fas fa-info-circle"></i> About the Model</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <h4><i class="fas fa-brain"></i> Algorithm</h4>
+                    <p>K-Nearest Neighbors (KNN)</p>
+                </div>
+                <div class="info-item">
+                    <h4><i class="fas fa-chart-line"></i> Accuracy</h4>
+                    <p>100% on test data</p>
+                </div>
+                <div class="info-item">
+                    <h4><i class="fas fa-database"></i> Features</h4>
+                    <p>4 measurements</p>
+                </div>
+                <div class="info-item">
+                    <h4><i class="fas fa-tags"></i> Classes</h4>
+                    <p>3 species</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2><i class="fas fa-edit"></i> Input Measurements</h2>
+                <form id="predictionForm">
+                    <div class="input-group">
+                        <label for="sepal_length">Sepal Length (cm)</label>
+                        <input type="number" id="sepal_length" name="sepal_length" step="0.1" min="0" max="10" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="sepal_width">Sepal Width (cm)</label>
+                        <input type="number" id="sepal_width" name="sepal_width" step="0.1" min="0" max="10" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="petal_length">Petal Length (cm)</label>
+                        <input type="number" id="petal_length" name="petal_length" step="0.1" min="0" max="10" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="petal_width">Petal Width (cm)</label>
+                        <input type="number" id="petal_width" name="petal_width" step="0.1" min="0" max="10" required>
+                    </div>
+                    <button type="submit" class="predict-btn" id="predictBtn">
+                        <i class="fas fa-magic"></i> Predict Species
+                    </button>
+                </form>
+            </div>
+
+            <div class="result-section">
+                <h2><i class="fas fa-chart-pie"></i> Prediction Results</h2>
+                <div class="result-content">
+                    <div class="placeholder" id="placeholder">
+                        <i class="fas fa-flower-tulip" style="font-size: 3rem; color: #ccc; margin-bottom: 20px;"></i>
+                        <p>Enter measurements and click predict to see results</p>
+                    </div>
+                    
+                    <div class="loading" id="loading">
+                        <div class="spinner"></div>
+                        <p>Analyzing your flower...</p>
+                    </div>
+                    
+                    <div class="prediction-result" id="predictionResult">
+                        <div class="species-card" id="speciesCard">
+                            <div class="species-name" id="speciesName"></div>
+                            <div class="species-description" id="speciesDescription"></div>
+                            <div class="species-characteristics" id="speciesCharacteristics"></div>
+                        </div>
+                        
+                        <div class="confidence-bar">
+                            <div class="confidence-label">Confidence Level</div>
+                            <div class="confidence-score" id="confidenceScore"></div>
+                            <div class="confidence-level" id="confidenceLevel"></div>
+                        </div>
+                        
+                        <div class="probabilities">
+                            <h3>Probability Distribution</h3>
+                            <div id="probabilitiesList"></div>
+                        </div>
+                        
+                        <div class="features-display">
+                            <h3>Input Features</h3>
+                            <div class="feature-grid" id="featureGrid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {
+                sepal_length: parseFloat(formData.get('sepal_length')),
+                sepal_width: parseFloat(formData.get('sepal_width')),
+                petal_length: parseFloat(formData.get('petal_length')),
+                petal_width: parseFloat(formData.get('petal_width'))
+            };
+            
+            // Show loading
+            document.getElementById('placeholder').style.display = 'none';
+            document.getElementById('predictionResult').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('predictBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResult(result.result);
+                } else {
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('predictBtn').disabled = false;
+            }
+        });
+        
+        function displayResult(result) {
+            // Set species color
+            const speciesCard = document.getElementById('speciesCard');
+            speciesCard.style.setProperty('--species-color', result.species_info.color);
+            
+            // Update species info
+            document.getElementById('speciesName').textContent = result.prediction;
+            document.getElementById('speciesDescription').textContent = result.species_info.description;
+            document.getElementById('speciesCharacteristics').textContent = result.species_info.characteristics;
+            
+            // Update confidence
+            document.getElementById('confidenceScore').textContent = result.confidence_score + '%';
+            document.getElementById('confidenceLevel').textContent = result.confidence;
+            
+            // Update probabilities
+            const probList = document.getElementById('probabilitiesList');
+            probList.innerHTML = '';
+            Object.entries(result.probabilities).forEach(([species, prob]) => {
+                const probItem = document.createElement('div');
+                probItem.className = 'prob-item';
+                probItem.innerHTML = `
+                    <span class="prob-species">${species}</span>
+                    <span class="prob-value">${(prob * 100).toFixed(1)}%</span>
+                `;
+                probList.appendChild(probItem);
+            });
+            
+            // Update features
+            const featureGrid = document.getElementById('featureGrid');
+            featureGrid.innerHTML = '';
+            Object.entries(result.features).forEach(([feature, value]) => {
+                const featureItem = document.createElement('div');
+                featureItem.className = 'feature-item';
+                featureItem.innerHTML = `
+                    <div class="feature-value">${value}</div>
+                    <div class="feature-label">${feature.replace('_', ' ')}</div>
+                `;
+                featureGrid.appendChild(featureItem);
+            });
+            
+            // Show result
+            document.getElementById('predictionResult').style.display = 'block';
+        }
+        
+        function showError(message) {
+            const resultContent = document.getElementById('resultContent');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error: ${message}`;
+            
+            // Remove any existing error
+            const existingError = document.querySelector('.error');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            document.getElementById('predictionResult').appendChild(errorDiv);
+            document.getElementById('predictionResult').style.display = 'block';
+        }
+        
+        // Add some sample data buttons for testing
+        function addSampleDataButtons() {
+            const inputSection = document.querySelector('.input-section');
+            const sampleDiv = document.createElement('div');
+            sampleDiv.style.marginTop = '20px';
+            sampleDiv.innerHTML = `
+                <h3 style="text-align: center; margin-bottom: 15px; color: #666;">Try Sample Data</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button type="button" onclick="fillSampleData('setosa')" style="padding: 10px; background: #FF6B6B; color: white; border: none; border-radius: 8px; cursor: pointer;">Setosa Sample</button>
+                    <button type="button" onclick="fillSampleData('versicolor')" style="padding: 10px; background: #4ECDC4; color: white; border: none; border-radius: 8px; cursor: pointer;">Versicolor Sample</button>
+                </div>
+            `;
+            inputSection.appendChild(sampleDiv);
+        }
+        
+        function fillSampleData(species) {
+            const samples = {
+                'setosa': [5.1, 3.5, 1.4, 0.2],
+                'versicolor': [5.9, 2.7, 4.2, 1.3]
+            };
+            
+            const sample = samples[species];
+            document.getElementById('sepal_length').value = sample[0];
+            document.getElementById('sepal_width').value = sample[1];
+            document.getElementById('petal_length').value = sample[2];
+            document.getElementById('petal_width').value = sample[3];
+        }
+        
+        // Add sample data buttons when page loads
+        window.addEventListener('load', addSampleDataButtons);
+    </script>
+</body>
+</html> 
